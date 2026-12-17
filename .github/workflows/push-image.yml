@@ -23,8 +23,6 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://unikraft.com/cli/install.sh | UNIKRAFT_CLI_INSTALL_BIN_DIR="$HOME/.local/bin" sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: CLI version
-        run: unikraft --version
       - name: Login
         env:
           UNIKRAFT_TOKEN: ${{ secrets.UNIKRAFT_TOKEN }}

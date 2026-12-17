@@ -1,0 +1,22 @@
+name: inspect-images
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Unikraft CLI
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://unikraft.com/cli/install.sh | UNIKRAFT_CLI_INSTALL_BIN_DIR="$HOME/.local/bin" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Login
+        env:
+          UNIKRAFT_TOKEN: ${{ secrets.UNIKRAFT_TOKEN }}
+        run: echo "$UNIKRAFT_TOKEN" | unikraft login --token - --organization pailyrin
+      - name: Inspect both images
+        run: |
+          for img in unikraft.io/pailyrin/web-svc:v1 unikraft.io/pailyrin/xray:v5; do
+            echo "===== $img ====="
+            unikraft images get "$img" 2>&1 | head -100
+          done
+

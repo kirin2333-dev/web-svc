@@ -28,8 +28,8 @@ const { buildNodes } = require('./preferred');
 
 function vlessLink(n, host) {
   const q = n.tls
-    ? { encryption: 'none', security: 'tls', sni: host, fp: 'chrome', type: 'ws', host, path: `${WS_PATH}?ed=${EARLY_DATA}` }
-    : { encryption: 'none', security: 'none', type: 'ws', host, path: `${WS_PATH}?ed=${EARLY_DATA}` };
+    ? { encryption: 'none', security: 'tls', sni: host, fp: 'chrome', type: 'ws', host, path:EARLY_DATA ?  `${WS_PATH}?ed=${EARLY_DATA}` : WS_PATH }
+    : { encryption: 'none', security: 'none', type: 'ws', host, path: EARLY_DATA ? `${WS_PATH}?ed=${EARLY_DATA}` : WS_PATH };
   const server = net.isIPv6(n.server) ? `[${n.server}]` : n.server;
   return `vless://${UUID}@${server}:${n.port}?${new URLSearchParams(q)}#${encodeURIComponent(n.name)}`;
 }

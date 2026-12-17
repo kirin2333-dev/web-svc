@@ -20,7 +20,7 @@ if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(UUID)
 const UUID_BYTES = Buffer.from(UUID.replace(/-/g, ''), 'hex');
 const PORT = Number(process.env.PORT || 3000);
 const WS_PATH = process.env.WS_PATH || '/';
-const EARLY_DATA = 2048;
+const EARLY_DATA = Number(process.env.ED || 0);
 
 const { buildNodes } = require('./preferred');
 

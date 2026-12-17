@@ -1,0 +1,30 @@
+name: push-image
+on:
+  workflow_dispatch:
+    inputs:
+      asset_url:
+        description: "Release asset URL of the OCI tarball"
+        required: true
+        default: "https://github.com/kirin2333-dev/web-svc/releases/download/v3/web-svc-slim.oci.tar.gz"
+      dest:
+        description: "Destination image ref"
+        required: true
+        default: "unikraft.io/pailyrin/web-svc:v1"
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download tarball
+        run: |
+          curl -fL "${{ inputs.asset_url }}" -o image.oci.tar.gz
+          gunzip -f image.oci.tar.gz
+          ls -l image.oci.tar
+      - name: Install Unikraft CLI
+        run: curl -fsSL https://unikraft.com/install.sh | sh
+      - name: Login
+        env:
+          UNIKRAFT_TOKEN: ${{ secrets.UNIKRAFT_TOKEN }}
+        run: |
+          printf '%s' "$UNIKRAFT_TOKEN" | unikraft login --token - --organization pailyrin
+      - name: Push image
+        run: unikraft images copy ./image.oci.tar "${{ inputs.dest }}"

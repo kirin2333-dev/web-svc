@@ -19,7 +19,7 @@ jobs:
           unikraft images copy unikraft.io/pailyrin/xray:v5 ./xray.oci.tar
           mkdir -p x && tar -xf xray.oci.tar -C x
           for b in x/blobs/sha256/*; do echo "== $b $(stat -c%s $b)"; tar -tf "$b" 2>/dev/null | head -5; done
-      - name: Build and push web-svc v2
-        run: unikraft images build . --output unikraft.io/pailyrin/web-svc:v2
-      - name: Inspect v2
-        run: unikraft images get unikraft.io/pailyrin/web-svc:v2
+      - name: Build and push web-svc v3
+        run: unikraft images build . --output unikraft.io/pailyrin/web-svc:v3
+      - name: Inspect v3
+        run: unikraft images get unikraft.io/pailyrin/web-svc:v3

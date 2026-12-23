@@ -1,0 +1,33 @@
+name: deploy-gw
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Unikraft CLI
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://unikraft.com/cli/install.sh | UNIKRAFT_CLI_INSTALL_BIN_DIR="$HOME/.local/bin" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Login
+        env:
+          UNIKRAFT_TOKEN: ${{ secrets.UNIKRAFT_TOKEN }}
+        run: printf '%s' "$UNIKRAFT_TOKEN" | unikraft login --token - --organization pailyrin
+      - name: Build and push web-gw
+        run: unikraft images build ./gw --output unikraft.io/pailyrin/web-gw:v1
+      - name: Run instance (sin)
+        env:
+          GW_USER: ${{ secrets.GW_USER }}
+          GW_PASS: ${{ secrets.GW_PASS }}
+        run: |
+          unikraft run --metro sin \
+            --image unikraft.io/pailyrin/web-gw:v1 \
+            -n web-gw \
+            -m 512M --vcpus 1 \
+            -p 443:8080/tls+http \
+            --scale-to-zero policy=off \
+            --restart on-failure \
+            -e PORT=8080 -e GW_USER="$GW_USER" -e GW_PASS="$GW_PASS"
+      - name: List instances
+        run: unikraft instances list --metro sin

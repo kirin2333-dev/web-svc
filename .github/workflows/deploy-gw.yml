@@ -20,7 +20,8 @@ jobs:
         continue-on-error: true
         run: |
           unikraft metros list 2>&1 | head -30
-          unikraft instances list --metro sin 2>&1 | head -30
+          unikraft instances list 2>&1 | head -30
+          for m in sin fra dal; do echo "== $m"; UKC_METRO=$m unikraft instances list 2>&1 | head -10; done
       - name: Run instance (sin)
         env:
           GW_USER: ${{ secrets.GW_USER }}

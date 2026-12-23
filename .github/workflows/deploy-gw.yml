@@ -16,6 +16,11 @@ jobs:
         run: printf '%s' "$UNIKRAFT_TOKEN" | unikraft login --token - --organization pailyrin
       - name: Build and push web-gw
         run: unikraft images build ./gw --output unikraft.io/pailyrin/web-gw:v1
+      - name: Diagnose metros/instances
+        continue-on-error: true
+        run: |
+          unikraft metros list 2>&1 | head -30
+          unikraft instances list --metro sin 2>&1 | head -30
       - name: Run instance (sin)
         env:
           GW_USER: ${{ secrets.GW_USER }}
